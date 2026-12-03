@@ -167,6 +167,12 @@ config AMAZON_KARA
     help
       Say Y if you want to include support for Fire TV Stick 4K Max (1st Gen)
 
+config AMAZON_MANTIS
+    bool "Support Fire TV Stick 4K (1st Gen)"
+    default n
+    help
+      Say Y if you want to include support for Fire TV Stick 4K (1st Gen)
+
 config AMAZON_SUNSTONE
     bool "Support Fire Max 11 (2023)"
     default n
