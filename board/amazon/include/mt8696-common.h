@@ -11,6 +11,8 @@
 #include "mt8696-karat.h"
 #elif defined(CONFIG_AMAZON_KARA)
 #include "mt8696-kara.h"
+#elif defined(CONFIG_AMAZON_MANTIS)
+#include "mt8695-mantis.h"
 #else
 #error "Invalid device selection"
 #endif

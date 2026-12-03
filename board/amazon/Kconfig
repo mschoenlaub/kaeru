@@ -169,6 +169,7 @@ config AMAZON_KARA
 
 config AMAZON_MANTIS
     bool "Support Fire TV Stick 4K (1st Gen)"
+    select AMAZON_MT8696_COMMON
     default n
     help
       Say Y if you want to include support for Fire TV Stick 4K (1st Gen)

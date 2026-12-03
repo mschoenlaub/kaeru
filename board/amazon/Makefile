@@ -10,7 +10,6 @@ lib-$(CONFIG_AMAZON_CUPCAKE) += amazon/board-cupcake.o
 lib-$(CONFIG_AMAZON_DONUT) += amazon/board-donut.o
 lib-$(CONFIG_AMAZON_DOUGLAS) += amazon/board-douglas.o
 lib-$(CONFIG_AMAZON_ROOK) += amazon/board-rook.o
-lib-$(CONFIG_AMAZON_MANTIS) += amazon/board-mantis.o
 lib-$(CONFIG_AMAZON_SUNSTONE) += amazon/board-sunstone.o
 lib-$(CONFIG_AMAZON_AUSTIN) += amazon/board-austin.o
 lib-$(CONFIG_AMAZON_FORD) += amazon/board-ford.o

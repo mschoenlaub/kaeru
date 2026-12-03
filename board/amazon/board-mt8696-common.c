@@ -10,10 +10,14 @@ static const struct {
     uint32_t base;
     uint32_t size;
 } mem_regions[] = {
+#ifdef RAM_CONSOLE_BASE
+    { "ramconsole", RAM_CONSOLE_BASE, RAM_CONSOLE_SIZE },
+#else
     { "pstore",     0x59410000, 0xE0000 },
     { "console",    0x59410000, 0x40000 },
     { "pmsg",       0x59450000, 0x10000 },
     { "ramconsole", 0x59400000, 0x1000  },
+#endif
 };
 
 enum mode_reason {
@@ -274,30 +278,8 @@ static void cmd_boot(const char *arg, void *data, unsigned sz) {
 #endif
 }
 
-#ifdef LOG_STORE_HEADER_PTR_ADDR
-static void cmd_oem_dmesg(const char *arg, void *data, unsigned sz) {
-    char line[FASTBOOT_INFO_MAX + 1];
-
-    uint32_t state = READ32(LOG_STORE_STATE_ADDR);
-    if (state != 0x200) {
-        npf_snprintf(line, sizeof(line), "Log store is not up, state 0x%X",
-                     state);
-        fastboot_fail(line);
-        return;
-    }
-
-    uint32_t hdr = READ32(LOG_STORE_HEADER_PTR_ADDR);
-    uint32_t base = hdr ? READ32(hdr + 0x14) + READ32(LOG_STORE_DRAM_BASE_ADDR) : 0;
-    uint32_t len = hdr ? READ32(hdr + 0x18) : 0;
-
-    if (!hdr || !base || !len) {
-        fastboot_fail("Log store is up but has nothing in it");
-        return;
-    }
-
-    npf_snprintf(line, sizeof(line), "log at 0x%08X, %u bytes", base, len);
-    fastboot_info(line);
-
+#if defined(LOG_STORE_HEADER_PTR_ADDR) || defined(RAM_CONSOLE_BASE)
+static void dmesg_print(char *line, uint32_t base, uint32_t len) {
     const char *p = (const char *)(uintptr_t)base;
     uint32_t col = 0;
 
@@ -323,6 +305,61 @@ static void cmd_oem_dmesg(const char *arg, void *data, unsigned sz) {
     }
 
     fastboot_okay("");
+}
+#endif
+
+#ifdef LOG_STORE_HEADER_PTR_ADDR
+static void cmd_oem_dmesg(const char *arg, void *data, unsigned sz) {
+    char line[FASTBOOT_INFO_MAX + 1];
+
+    uint32_t state = READ32(LOG_STORE_STATE_ADDR);
+    if (state != 0x200) {
+        npf_snprintf(line, sizeof(line), "Log store is not up, state 0x%X",
+                     state);
+        fastboot_fail(line);
+        return;
+    }
+
+    uint32_t hdr = READ32(LOG_STORE_HEADER_PTR_ADDR);
+    uint32_t base = hdr ? READ32(hdr + 0x14) + READ32(LOG_STORE_DRAM_BASE_ADDR) : 0;
+    uint32_t len = hdr ? READ32(hdr + 0x18) : 0;
+
+    if (!hdr || !base || !len) {
+        fastboot_fail("Log store is up but has nothing in it");
+        return;
+    }
+
+    npf_snprintf(line, sizeof(line), "log at 0x%08X, %u bytes", base, len);
+    fastboot_info(line);
+
+    dmesg_print(line, base, len);
+}
+
+FASTBOOT_CMD(dmesg, "oem dmesg", cmd_oem_dmesg, 1);
+#elif defined(RAM_CONSOLE_BASE)
+static void cmd_oem_dmesg(const char *arg, void *data, unsigned sz) {
+    char line[FASTBOOT_INFO_MAX + 1];
+    uint32_t base = RAM_CONSOLE_BASE;
+    uint32_t len = RAM_CONSOLE_SIZE;
+
+    if (READ32(RAM_CONSOLE_BASE) == RAM_CONSOLE_SIG) {
+        uint32_t off = READ32(RAM_CONSOLE_BASE + 0x24);
+        uint32_t con = READ32(RAM_CONSOLE_BASE + 0x28);
+
+        if (off < RAM_CONSOLE_SIZE && con && con <= RAM_CONSOLE_SIZE - off) {
+            base += off;
+            len = con;
+        } else {
+            base += 0x100;
+            len -= 0x100;
+        }
+    }
+
+    npf_snprintf(line, sizeof(line), "ram console at 0x%08X, %u bytes",
+                 base, len);
+    fastboot_info(line);
+
+    dmesg_print(line, base, len);
 }
 
 FASTBOOT_CMD(dmesg, "oem dmesg", cmd_oem_dmesg, 1);
@@ -515,8 +552,10 @@ void board_early_init(void) {
     NOP(FB_REGISTER_REBOOT_FASTBOOT_ADDR, 2);
 #endif
 
+#ifdef CONFIG_FASTBOOT_FETCH_COMMAND
     // Set up our getvar handler to make fastboot fetch work.
     NOP(FB_REGISTER_GETVAR_ADDR, 2);
+#endif
 
 #ifdef FB_REGISTER_DUMP_ADDR
     // LK somehow registers an invalid dump command, and nothing serves it
