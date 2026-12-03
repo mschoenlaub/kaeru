@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
 
-#include "include/mt8696-common.h"
+#include "include/mt869x-common.h"
 
 static const struct {
     char name[12];
