@@ -13,6 +13,7 @@
 #define BOOT_ARG_BOOT_REASON_OFF           0x120
 
 #define UNLOCK_CHECK_FUNC_ADDR             0x41E01E70
+#define UNLOCK_CODE_VERIFY_FUNC_ADDR       0x41E01FF8
 
 #define IMAGE_VERIFY_FUNC_ADDR             0x41E26DAC
 

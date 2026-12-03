@@ -458,6 +458,10 @@ void board_early_init(void) {
     // unlocked device is enough to get unrestricted fastboot access.
     FORCE_RETURN(UNLOCK_CHECK_FUNC_ADDR, 1);
 
+#ifdef UNLOCK_CODE_VERIFY_FUNC_ADDR
+    FORCE_RETURN(UNLOCK_CODE_VERIFY_FUNC_ADDR, 0);
+#endif
+
 #ifdef IMAGE_VERIFY_FUNC_ADDR
     // Skipping it left libtomcrypt uninitialised, so the check LK runs on the
     // scp image on the way to the kernel asserts out of rsa_import. Patch the
